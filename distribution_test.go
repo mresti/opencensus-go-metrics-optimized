@@ -81,3 +81,43 @@ func assertLastValue(t *testing.T, row *view.Row, want float64) {
 		t.Errorf("last value = %v; want %v (samples recorded out of order)", d.Value, want)
 	}
 }
+
+func TestDistributionAggregator_FlushSkipsKeyWithoutSamples(t *testing.T) {
+	schema, m, viewName := newHTTPFixture(t, view.Distribution(10, 50, 100))
+	agg := NewDistributionAggregator(DistributionConfig[HTTPLabels, float64]{
+		Config:  Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Measure: m,
+	})
+	defer agg.Stop()
+
+	empty := HTTPLabels{User: "empty", Route: "/api", Status: "200"}
+	full := HTTPLabels{User: "full", Route: "/api", Status: "200"}
+	injectEmptyAccumulator(agg, empty)
+	for i := 1; i <= 3; i++ {
+		agg.Add(full, float64(i))
+	}
+	agg.flush()
+
+	if row := rowFor(t, viewName, schema, empty); row != nil {
+		t.Errorf("recorded %v for a key without samples", row.Data)
+	}
+	if inCache(agg.ctx, empty) {
+		t.Error("built a tag context for a key without samples")
+	}
+	assertDistribution(t, rowFor(t, viewName, schema, full), 3)
+	if !inCache(agg.ctx, full) {
+		t.Error("no tag context cached for a key with samples")
+	}
+	if n := countStore(agg.store); n != 0 {
+		t.Errorf("store holds %d keys after flush; want 0", n)
+	}
+}
+
+// injectEmptyAccumulator stores a sample-less accumulator for k, a state Add never
+// produces, to exercise the flush guard directly.
+func injectEmptyAccumulator(agg *DistributionAggregator[HTTPLabels, float64], k HTTPLabels) {
+	sh := agg.store.shardFor(k)
+	sh.mu.Lock()
+	sh.m[k] = &distAcc[float64]{}
+	sh.mu.Unlock()
+}
