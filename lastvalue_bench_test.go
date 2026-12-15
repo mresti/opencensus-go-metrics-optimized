@@ -12,21 +12,16 @@ import (
 	"go.opencensus.io/tag"
 )
 
-var (
-	benchGauge  = stats.Float64("bench/gauge", "1", stats.UnitDimensionless)
-	benchLVOnce sync.Once
-)
+var benchGauge = stats.Float64("bench/gauge", "1", stats.UnitDimensionless)
 
-func setupLastValueView() {
-	benchLVOnce.Do(func() {
-		_ = view.Register(&view.View{
-			Name:        "bench/gauge_lastvalue",
-			Measure:     benchGauge,
-			TagKeys:     []tag.Key{benchKeyUser, benchKeyRoute, benchKeyStatus},
-			Aggregation: view.LastValue(),
-		})
+var setupLastValueView = sync.OnceFunc(func() {
+	_ = view.Register(&view.View{
+		Name:        "bench/gauge_lastvalue",
+		Measure:     benchGauge,
+		TagKeys:     []tag.Key{benchKeyUser, benchKeyRoute, benchKeyStatus},
+		Aggregation: view.LastValue(),
 	})
-}
+})
 
 func newBenchLastValueAggregator() *LastValueAggregator[HTTPLabels, float64] {
 	return NewLastValueAggregator(LastValueConfig[HTTPLabels, float64]{
@@ -57,8 +52,7 @@ func BenchmarkLastValueFlush(b *testing.B) {
 	agg := newBenchLastValueAggregator()
 	defer agg.Stop()
 	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		b.StopTimer()
 		for _, c := range combos {
 			agg.Add(c, 42.5)
