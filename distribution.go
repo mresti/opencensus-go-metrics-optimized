@@ -2,6 +2,7 @@ package opencensus
 
 import (
 	"math/rand/v2"
+	"slices"
 
 	"go.opencensus.io/stats"
 )
@@ -83,11 +84,9 @@ func (a *DistributionAggregator[K, N]) flush() {
 		// Each batch is a NEW slice; a buffer cannot be reused:
 		// stats.Record enqueues the measurements in the asynchronous OpenCensus
 		// worker, which reads them later (rewriting them would be a data race).
-		samples := acc.samples
-		for start := 0; start < len(samples); start += recordChunk {
-			end := min(start+recordChunk, len(samples))
-			batch := make([]stats.Measurement, 0, end-start)
-			for _, v := range samples[start:end] {
+		for chunk := range slices.Chunk(acc.samples, recordChunk) {
+			batch := make([]stats.Measurement, 0, len(chunk))
+			for _, v := range chunk {
 				batch = append(batch, a.measure.M(v))
 			}
 			stats.Record(ctx, batch...)
