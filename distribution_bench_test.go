@@ -15,7 +15,7 @@ func BenchmarkDistributionAdd(b *testing.B) {
 	setupBenchViews()
 	combos := benchCombos()
 	agg := NewDistributionAggregator(DistributionConfig[HTTPLabels, float64]{
-		Config:           Config[HTTPLabels]{Shards: 32, Interval: time.Hour, Schema: benchSchema},
+		Shards: 32, Interval: time.Hour, Schema: benchSchema,
 		Measure:          benchLatency,
 		MaxSamplesPerKey: 4096,
 	})
@@ -37,7 +37,7 @@ func BenchmarkDistributionFlush(b *testing.B) {
 	const samplesPerCombo = 200
 
 	agg := NewDistributionAggregator(DistributionConfig[HTTPLabels, float64]{
-		Config:           Config[HTTPLabels]{Shards: 32, Interval: time.Hour, Schema: benchSchema},
+		Shards: 32, Interval: time.Hour, Schema: benchSchema,
 		Measure:          benchLatency,
 		MaxSamplesPerKey: 4096,
 	})

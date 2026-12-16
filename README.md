@@ -42,7 +42,7 @@ underlying views.
 go get github.com/mresti/opencensus-go-metrics-optimized
 ```
 
-Requires Go 1.26+ (uses generics and `sync.WaitGroup.Go`).
+Requires Go 1.27+ (uses generics and `sync.WaitGroup.Go`).
 
 ## Quick start
 

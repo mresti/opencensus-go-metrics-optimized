@@ -24,7 +24,7 @@ func TestDistributionAggregator_FlushRecordsEverySampleAcrossBatches(t *testing.
 			})
 
 			agg := NewDistributionAggregator(DistributionConfig[HTTPLabels, float64]{
-				Config:  Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+				Shards: 8, Interval: time.Hour, Schema: schema,
 				Measure: m,
 			})
 			defer agg.Stop()
@@ -85,7 +85,7 @@ func assertLastValue(t *testing.T, row *view.Row, want float64) {
 func TestDistributionAggregator_FlushSkipsKeyWithoutSamples(t *testing.T) {
 	schema, m, viewName := newHTTPFixture(t, view.Distribution(10, 50, 100))
 	agg := NewDistributionAggregator(DistributionConfig[HTTPLabels, float64]{
-		Config:  Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 		Measure: m,
 	})
 	defer agg.Stop()

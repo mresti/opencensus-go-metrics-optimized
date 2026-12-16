@@ -100,11 +100,9 @@ func ExampleNewMultiBuilder() {
 	inflightMeasure := stats.Float64("myapp/inflight", "in-flight requests", stats.UnitDimensionless)
 
 	b := NewMultiBuilder[HTTPLabels, float64](MultiConfig[HTTPLabels, float64]{
-		Config: Config[HTTPLabels]{
-			Shards:   16,
-			Interval: 10 * time.Second,
-			Schema:   schema,
-		},
+		Shards:   16,
+		Interval: 10 * time.Second,
+		Schema:   schema,
 		// SkipZeros: true, // omit Count/Sum slots still 0 at flush time
 	})
 
@@ -143,7 +141,7 @@ func ExampleNewMultiBuilder_twoSchemas() {
 	// HTTP domain: metrics keyed by HTTPLabels.
 	httpRequests := stats.Float64("myapp/http_requests", "HTTP requests", stats.UnitDimensionless)
 	httpB := NewMultiBuilder[HTTPLabels, float64](MultiConfig[HTTPLabels, float64]{
-		Config: Config[HTTPLabels]{Interval: 10 * time.Second, Schema: httpSchema},
+		Interval: 10 * time.Second, Schema: httpSchema,
 	})
 	requests := httpB.Count(httpRequests)
 	httpAgg := httpB.Build()
@@ -155,7 +153,7 @@ func ExampleNewMultiBuilder_twoSchemas() {
 	dbRows := stats.Float64("myapp/db_rows_read", "rows read", stats.UnitDimensionless)
 	dbConns := stats.Float64("myapp/db_open_conns", "open connections", stats.UnitDimensionless)
 	dbB := NewMultiBuilder[DatabaseLabels, float64](MultiConfig[DatabaseLabels, float64]{
-		Config: Config[DatabaseLabels]{Interval: 10 * time.Second, Schema: dbSchema},
+		Interval: 10 * time.Second, Schema: dbSchema,
 	})
 	queries := dbB.Count(dbQueries)
 	queryErrors := dbB.Count(dbErrors)

@@ -50,7 +50,7 @@ func setupCountVariant[N Number](t *testing.T, mk measureMaker[N]) variantEnv[N]
 	return variantEnv[N]{
 		make: func(iv time.Duration) Aggregator[HTTPLabels, N] {
 			return NewCountAggregator(CountConfig[HTTPLabels, N]{
-				Config:       Config[HTTPLabels]{Shards: 8, Interval: iv, Schema: schema},
+				Shards: 8, Interval: iv, Schema: schema,
 				CountMeasure: cntM,
 			})
 		},
@@ -74,7 +74,7 @@ func setupSumVariant[N Number](t *testing.T, mk measureMaker[N]) variantEnv[N] {
 	return variantEnv[N]{
 		make: func(iv time.Duration) Aggregator[HTTPLabels, N] {
 			return NewSumAggregator(SumConfig[HTTPLabels, N]{
-				Config:     Config[HTTPLabels]{Shards: 8, Interval: iv, Schema: schema},
+				Shards: 8, Interval: iv, Schema: schema,
 				SumMeasure: sumM,
 			})
 		},
@@ -103,7 +103,7 @@ func setupDistributionVariant[N Number](t *testing.T, mk measureMaker[N]) varian
 	return variantEnv[N]{
 		make: func(iv time.Duration) Aggregator[HTTPLabels, N] {
 			return NewDistributionAggregator(DistributionConfig[HTTPLabels, N]{
-				Config:           Config[HTTPLabels]{Shards: 8, Interval: iv, Schema: schema},
+				Shards: 8, Interval: iv, Schema: schema,
 				Measure:          m,
 				MaxSamplesPerKey: 0,
 			})
@@ -130,7 +130,7 @@ func setupLastValueVariant[N Number](t *testing.T, mk measureMaker[N]) variantEn
 	return variantEnv[N]{
 		make: func(iv time.Duration) Aggregator[HTTPLabels, N] {
 			return NewLastValueAggregator(LastValueConfig[HTTPLabels, N]{
-				Config:  Config[HTTPLabels]{Shards: 8, Interval: iv, Schema: schema},
+				Shards: 8, Interval: iv, Schema: schema,
 				Measure: m,
 			})
 		},

@@ -70,7 +70,7 @@ var setupMultiBenchViews = sync.OnceFunc(func() {
 
 func newBenchMultiAggregator() (*MultiAggregator[HTTPLabels, float64], []MultiHandle[HTTPLabels, float64]) {
 	b := NewMultiBuilder[HTTPLabels, float64](MultiConfig[HTTPLabels, float64]{
-		Config: Config[HTTPLabels]{Shards: 32, Interval: time.Hour, Schema: benchSchema},
+		Shards: 32, Interval: time.Hour, Schema: benchSchema,
 	})
 	handles := make([]MultiHandle[HTTPLabels, float64], 0, benchMultiNumMetrics)
 	for _, m := range benchMultiCountMeasures {
@@ -86,13 +86,13 @@ func newBenchSeparatedAggregators() []benchAgg {
 	aggs := make([]benchAgg, 0, benchMultiNumMetrics)
 	for _, m := range benchMultiCountMeasures {
 		aggs = append(aggs, NewCountAggregator(CountConfig[HTTPLabels, float64]{
-			Config:       Config[HTTPLabels]{Shards: 32, Interval: time.Hour, Schema: benchSchema},
+			Shards: 32, Interval: time.Hour, Schema: benchSchema,
 			CountMeasure: m,
 		}))
 	}
 	for _, m := range benchMultiSumMeasures {
 		aggs = append(aggs, NewSumAggregator(SumConfig[HTTPLabels, float64]{
-			Config:     Config[HTTPLabels]{Shards: 32, Interval: time.Hour, Schema: benchSchema},
+			Shards: 32, Interval: time.Hour, Schema: benchSchema,
 			SumMeasure: m,
 		}))
 	}
