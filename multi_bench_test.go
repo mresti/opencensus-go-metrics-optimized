@@ -8,6 +8,7 @@ package opencensus
 
 import (
 	"strconv"
+	"sync"
 	"testing"
 	"time"
 
@@ -37,20 +38,9 @@ var (
 
 	benchMultiCountMeasures [benchMultiNumCounts]*stats.Float64Measure
 	benchMultiSumMeasures   [benchMultiNumSums]*stats.Float64Measure
-
-	benchMultiViewsOnce onceFlag
 )
 
-// onceFlag is a tiny idempotency guard; sync.Once would work too but a bool keeps the
-// registration site inline and readable in this test-only helper.
-type onceFlag struct{ done bool }
-
-func setupMultiBenchViews() {
-	if benchMultiViewsOnce.done {
-		return
-	}
-	benchMultiViewsOnce.done = true
-
+var setupMultiBenchViews = sync.OnceFunc(func() {
 	keys := []tag.Key{benchKeyUser, benchKeyRoute, benchKeyStatus}
 	var views []*view.View
 	for i := range benchMultiCountMeasures {
@@ -76,7 +66,7 @@ func setupMultiBenchViews() {
 		})
 	}
 	_ = view.Register(views...)
-}
+})
 
 func newBenchMultiAggregator() (*MultiAggregator[HTTPLabels, float64], []MultiHandle[HTTPLabels, float64]) {
 	b := NewMultiBuilder[HTTPLabels, float64](MultiConfig[HTTPLabels, float64]{
@@ -132,9 +122,10 @@ func BenchmarkMultiAdd(b *testing.B) {
 	agg, handles := newBenchMultiAggregator()
 	defer agg.Stop()
 	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		handles[i%len(handles)].Add(combos[i%len(combos)], 42.5)
+		i++
 	}
 }
 
@@ -144,9 +135,10 @@ func BenchmarkSeparatedAdd(b *testing.B) {
 	aggs := newBenchSeparatedAggregators()
 	defer stopAll(aggs)
 	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	i := 0
+	for b.Loop() {
 		aggs[i%len(aggs)].Add(combos[i%len(combos)], 42.5)
+		i++
 	}
 }
 
@@ -159,8 +151,7 @@ func BenchmarkMultiEvent13Metrics(b *testing.B) {
 	agg, handles := newBenchMultiAggregator()
 	defer agg.Stop()
 	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		for _, h := range handles {
 			h.Add(k, 42.5)
 		}
@@ -174,8 +165,7 @@ func BenchmarkSeparatedEvent13Metrics(b *testing.B) {
 	aggs := newBenchSeparatedAggregators()
 	defer stopAll(aggs)
 	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		for _, a := range aggs {
 			a.Add(k, 42.5)
 		}
@@ -193,8 +183,7 @@ func BenchmarkMultiFlush(b *testing.B) {
 	agg, handles := newBenchMultiAggregator()
 	defer agg.Stop()
 	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		b.StopTimer()
 		for _, k := range keys {
 			for _, h := range handles {
@@ -213,8 +202,7 @@ func BenchmarkSeparatedFlush(b *testing.B) {
 	aggs := newBenchSeparatedAggregators()
 	defer stopAll(aggs)
 	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		b.StopTimer()
 		for _, a := range aggs {
 			for _, k := range keys {
@@ -243,8 +231,7 @@ func BenchmarkMultiAddFlushWindows(b *testing.B) {
 	agg, handles := newBenchMultiAggregator()
 	defer agg.Stop()
 	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		for _, k := range keys {
 			for _, h := range handles {
 				h.Add(k, 42.5)

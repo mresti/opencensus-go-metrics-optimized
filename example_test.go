@@ -185,7 +185,7 @@ func hashStrings(parts ...string) uint64 {
 	)
 	h := offset
 	for _, s := range parts {
-		for i := 0; i < len(s); i++ {
+		for i := range len(s) {
 			h ^= uint64(s[i])
 			h *= prime
 		}

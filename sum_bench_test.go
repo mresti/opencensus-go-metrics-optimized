@@ -38,8 +38,7 @@ func BenchmarkSumFlush(b *testing.B) {
 	defer agg.Stop()
 
 	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		b.StopTimer()
 		for _, c := range combos {
 			agg.Add(c, 42.5)

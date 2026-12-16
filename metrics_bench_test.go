@@ -24,30 +24,26 @@ var (
 	benchKeyRoute  = mustKey("bench_route")
 	benchKeyStatus = mustKey("bench_status")
 	benchSchema    = HTTPSchema{KeyUser: benchKeyUser, KeyRoute: benchKeyRoute, KeyStatus: benchKeyStatus}
-
-	benchSetupOnce sync.Once
 )
 
-func setupBenchViews() {
-	benchSetupOnce.Do(func() {
-		keys := []tag.Key{benchKeyUser, benchKeyRoute, benchKeyStatus}
-		_ = view.Register(
-			&view.View{
-				Name:        "bench/latency_distribution",
-				Measure:     benchLatency,
-				TagKeys:     keys,
-				Aggregation: view.Distribution(10, 25, 50, 100, 250, 500, 1000),
-			},
-			&view.View{Name: "bench/latency_sum_v", Measure: benchLatencySum, TagKeys: keys, Aggregation: view.Sum()},
-			&view.View{
-				Name:        "bench/latency_count_v",
-				Measure:     benchLatencyCount,
-				TagKeys:     keys,
-				Aggregation: view.Sum(),
-			},
-		)
-	})
-}
+var setupBenchViews = sync.OnceFunc(func() {
+	keys := []tag.Key{benchKeyUser, benchKeyRoute, benchKeyStatus}
+	_ = view.Register(
+		&view.View{
+			Name:        "bench/latency_distribution",
+			Measure:     benchLatency,
+			TagKeys:     keys,
+			Aggregation: view.Distribution(10, 25, 50, 100, 250, 500, 1000),
+		},
+		&view.View{Name: "bench/latency_sum_v", Measure: benchLatencySum, TagKeys: keys, Aggregation: view.Sum()},
+		&view.View{
+			Name:        "bench/latency_count_v",
+			Measure:     benchLatencyCount,
+			TagKeys:     keys,
+			Aggregation: view.Sum(),
+		},
+	)
+})
 
 func benchCombos() []HTTPLabels {
 	routes := []string{"/api/a", "/api/b", "/api/c", "/api/d", "/api/e"}
