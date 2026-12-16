@@ -13,7 +13,7 @@ import (
 func TestSumAggregator_Int64Measure(t *testing.T) {
 	schema, m, viewName := newHTTPFixtureInt64(t, view.Sum())
 	agg := NewSumAggregator(SumConfig[HTTPLabels, int64]{
-		Config:     Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 		SumMeasure: m,
 	})
 	defer agg.Stop()
@@ -39,7 +39,7 @@ func TestSumAggregator_Int64Measure(t *testing.T) {
 func TestCountAggregator_Int64Measure(t *testing.T) {
 	schema, m, viewName := newHTTPFixtureInt64(t, view.Sum())
 	agg := NewCountAggregator(CountConfig[HTTPLabels, int64]{
-		Config:       Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 		CountMeasure: m,
 	})
 	defer agg.Stop()
@@ -66,7 +66,7 @@ func TestCountAggregator_Int64Measure(t *testing.T) {
 func TestLastValueAggregator_Int64Measure(t *testing.T) {
 	schema, m, viewName := newHTTPFixtureInt64(t, view.LastValue())
 	agg := NewLastValueAggregator(LastValueConfig[HTTPLabels, int64]{
-		Config:  Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 		Measure: m,
 	})
 	defer agg.Stop()
@@ -88,7 +88,7 @@ func TestLastValueAggregator_Int64Measure(t *testing.T) {
 func TestDistributionAggregator_Int64Measure(t *testing.T) {
 	schema, m, viewName := newHTTPFixtureInt64(t, view.Distribution(10, 50, 100))
 	agg := NewDistributionAggregator(DistributionConfig[HTTPLabels, int64]{
-		Config:           Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 		Measure:          m,
 		MaxSamplesPerKey: 0,
 	})

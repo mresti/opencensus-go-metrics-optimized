@@ -428,7 +428,7 @@ func TestMultiAggregator_PooledAccNoStaleAfterReuse(t *testing.T) {
 
 func Config1h(schema HTTPSchema) MultiConfig[HTTPLabels, float64] {
 	return MultiConfig[HTTPLabels, float64]{
-		Config: Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 	}
 }
 

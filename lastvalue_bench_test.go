@@ -25,7 +25,7 @@ var setupLastValueView = sync.OnceFunc(func() {
 
 func newBenchLastValueAggregator() *LastValueAggregator[HTTPLabels, float64] {
 	return NewLastValueAggregator(LastValueConfig[HTTPLabels, float64]{
-		Config:  Config[HTTPLabels]{Shards: 32, Interval: time.Hour, Schema: benchSchema},
+		Shards: 32, Interval: time.Hour, Schema: benchSchema,
 		Measure: benchGauge,
 	})
 }

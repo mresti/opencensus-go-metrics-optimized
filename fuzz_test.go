@@ -116,7 +116,7 @@ func FuzzCountAggregator_Add(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, user, route, status string, raw []byte) {
 		agg := NewCountAggregator(CountConfig[HTTPLabels, float64]{
-			Config:       Config[HTTPLabels]{Shards: 4, Interval: time.Hour, Schema: fuzzSchema},
+			Shards: 4, Interval: time.Hour, Schema: fuzzSchema,
 			CountMeasure: fuzzCountMeasure,
 		})
 		defer agg.Stop()
@@ -151,7 +151,7 @@ func FuzzSumAggregator_Add(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, user, route, status string, raw []byte) {
 		agg := NewSumAggregator(SumConfig[HTTPLabels, float64]{
-			Config:     Config[HTTPLabels]{Shards: 4, Interval: time.Hour, Schema: fuzzSchema},
+			Shards: 4, Interval: time.Hour, Schema: fuzzSchema,
 			SumMeasure: fuzzSumMeasure,
 		})
 		defer agg.Stop()
@@ -189,7 +189,7 @@ func FuzzLastValueAggregator_Add(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, user, route, status string, raw []byte) {
 		agg := NewLastValueAggregator(LastValueConfig[HTTPLabels, float64]{
-			Config:  Config[HTTPLabels]{Shards: 4, Interval: time.Hour, Schema: fuzzSchema},
+			Shards: 4, Interval: time.Hour, Schema: fuzzSchema,
 			Measure: fuzzLastMeasure,
 		})
 		defer agg.Stop()
@@ -225,7 +225,7 @@ func FuzzDistributionAggregator_Add(f *testing.F) {
 	f.Fuzz(func(t *testing.T, user, route, status string, maxSamplesRaw uint8, raw []byte) {
 		maxSamples := int(maxSamplesRaw % 21) // cap reservoir size to keep runs fast: 0..20
 		agg := NewDistributionAggregator(DistributionConfig[HTTPLabels, float64]{
-			Config:           Config[HTTPLabels]{Shards: 4, Interval: time.Hour, Schema: fuzzSchema},
+			Shards: 4, Interval: time.Hour, Schema: fuzzSchema,
 			Measure:          fuzzDistMeasure,
 			MaxSamplesPerKey: maxSamples,
 		})

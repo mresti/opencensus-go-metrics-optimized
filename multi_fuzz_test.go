@@ -52,7 +52,7 @@ func newFuzzMultiAggregator(
 	skipZeros bool,
 ) (*MultiAggregator[HTTPLabels, float64], []MultiHandle[HTTPLabels, float64]) {
 	b := NewMultiBuilder[HTTPLabels, float64](MultiConfig[HTTPLabels, float64]{
-		Config:    Config[HTTPLabels]{Shards: 4, Interval: time.Hour, Schema: fuzzSchema},
+		Shards: 4, Interval: time.Hour, Schema: fuzzSchema,
 		SkipZeros: skipZeros,
 	})
 	handles := make([]MultiHandle[HTTPLabels, float64], fuzzMultiSlots)

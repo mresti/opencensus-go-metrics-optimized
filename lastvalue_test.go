@@ -14,7 +14,7 @@ import (
 func TestLastValueAggregator_LastWriteWins(t *testing.T) {
 	schema, m, viewName := newHTTPFixture(t, view.LastValue())
 	agg := NewLastValueAggregator(LastValueConfig[HTTPLabels, float64]{
-		Config:  Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 		Measure: m,
 	})
 	defer agg.Stop()
@@ -37,7 +37,7 @@ func TestLastValueAggregator_LastWriteWins(t *testing.T) {
 func TestLastValueAggregator_MultipleCombinations(t *testing.T) {
 	schema, m, viewName := newHTTPFixture(t, view.LastValue())
 	agg := NewLastValueAggregator(LastValueConfig[HTTPLabels, float64]{
-		Config:  Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 		Measure: m,
 	})
 	defer agg.Stop()
@@ -59,7 +59,7 @@ func TestLastValueAggregator_MultipleCombinations(t *testing.T) {
 func TestLastValueAggregator_DrainsAfterFlush(t *testing.T) {
 	schema, m, _ := newHTTPFixture(t, view.LastValue())
 	agg := NewLastValueAggregator(LastValueConfig[HTTPLabels, float64]{
-		Config:  Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 		Measure: m,
 	})
 	defer agg.Stop()
@@ -78,7 +78,7 @@ func TestLastValueAggregator_DrainsAfterFlush(t *testing.T) {
 func TestLastValueAggregator_StopFlushesRemaining(t *testing.T) {
 	schema, m, viewName := newHTTPFixture(t, view.LastValue())
 	agg := NewLastValueAggregator(LastValueConfig[HTTPLabels, float64]{
-		Config:  Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 		Measure: m,
 	})
 
@@ -97,7 +97,7 @@ func TestLastValueAggregator_StopFlushesRemaining(t *testing.T) {
 func TestLastValueAggregator_ConcurrentAdds(t *testing.T) {
 	schema, m, viewName := newHTTPFixture(t, view.LastValue())
 	agg := NewLastValueAggregator(LastValueConfig[HTTPLabels, float64]{
-		Config:  Config[HTTPLabels]{Shards: 8, Interval: time.Hour, Schema: schema},
+		Shards: 8, Interval: time.Hour, Schema: schema,
 		Measure: m,
 	})
 	defer agg.Stop()

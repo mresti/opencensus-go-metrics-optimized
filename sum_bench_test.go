@@ -13,7 +13,7 @@ func BenchmarkSumAdd(b *testing.B) {
 	setupBenchViews()
 	combos := benchCombos()
 	agg := NewSumAggregator(SumConfig[HTTPLabels, float64]{
-		Config:     Config[HTTPLabels]{Shards: 32, Interval: time.Hour, Schema: benchSchema},
+		Shards: 32, Interval: time.Hour, Schema: benchSchema,
 		SumMeasure: benchLatencySum,
 	})
 	defer agg.Stop()
@@ -32,7 +32,7 @@ func BenchmarkSumFlush(b *testing.B) {
 	setupBenchViews()
 	combos := benchCombos()
 	agg := NewSumAggregator(SumConfig[HTTPLabels, float64]{
-		Config:     Config[HTTPLabels]{Shards: 32, Interval: time.Hour, Schema: benchSchema},
+		Shards: 32, Interval: time.Hour, Schema: benchSchema,
 		SumMeasure: benchLatencySum,
 	})
 	defer agg.Stop()

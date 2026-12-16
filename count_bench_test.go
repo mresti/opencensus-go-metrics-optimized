@@ -13,7 +13,7 @@ func BenchmarkCountAdd(b *testing.B) {
 	setupBenchViews()
 	combos := benchCombos()
 	agg := NewCountAggregator(CountConfig[HTTPLabels, float64]{
-		Config:       Config[HTTPLabels]{Shards: 32, Interval: time.Hour, Schema: benchSchema},
+		Shards: 32, Interval: time.Hour, Schema: benchSchema,
 		CountMeasure: benchLatencyCount,
 	})
 	defer agg.Stop()
@@ -32,7 +32,7 @@ func BenchmarkCountFlush(b *testing.B) {
 	setupBenchViews()
 	combos := benchCombos()
 	agg := NewCountAggregator(CountConfig[HTTPLabels, float64]{
-		Config:       Config[HTTPLabels]{Shards: 32, Interval: time.Hour, Schema: benchSchema},
+		Shards: 32, Interval: time.Hour, Schema: benchSchema,
 		CountMeasure: benchLatencyCount,
 	})
 	defer agg.Stop()
