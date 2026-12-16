@@ -1,6 +1,6 @@
 module github.com/mresti/opencensus-go-metrics-optimized
 
-go 1.26
+go 1.27
 
 require go.opencensus.io v0.24.0
 
